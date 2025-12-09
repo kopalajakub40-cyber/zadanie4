@@ -1,26 +1,100 @@
+import java.io.IOException;
 import java.util.Scanner;
+import java.util.Collection;
 
-public class Main{
-  public static void main(String[] args){
-    Scanner sc = new Scanner(System.in);
+class Main {
 
-    System.out.println("Podaj tekst: ");
-    String tekst = sc.nextLine();
 
-    StringBuilder wynik = new StringBuilder();
-
-    for(int i=0;i<tekst.length();i++){
-      char c = tekst.charAt(i);
-
-      if(Character.isUpperCase(c)){
-        wynik.append(Character.toLowerCase(c));
-      } else if(Character.isLowerCase(c)){
-        wynik.append(Character.toUpperCase(c));
-      } else {
-        wynik.append(c);
-      }
+    private static void printAllStudents(Service service) {
+        try {
+            Collection<Student> students = service.getStudents();
+            System.out.println("--- Lista Studentów z bazy ---");
+            if (students.isEmpty()) {
+                System.out.println("Brak studentów w bazie.");
+                return;
+            }
+            for (Student current : students) {
+                System.out.println(current.ToString());
+            }
+            System.out.println("------------------------------");
+        } catch (IOException e) {
+            System.out.println("Wystąpił błąd podczas odczytu danych: " + e.getMessage());
+        }
     }
 
-    System.out.println("Po zmianie:" +wynik);
+
+    private static void addStudentFromConsole(Service service, Scanner scanner) {
+        try {
+            System.out.print("Podaj imię studenta: ");
+            String name = scanner.nextLine();
+
+            System.out.print("Podaj nazwisko studenta: ");
+            String nazwisko = scanner.nextLine();
+
+            int age = -1;
+            boolean validAge = false;
+            while (!validAge) {
+                System.out.print("Podaj wiek studenta: ");
+                try {
+                    age = Integer.parseInt(scanner.nextLine());
+                    if (age > 0) {
+                        validAge = true;
+                    } else {
+                        System.out.println("Wiek musi być dodatnią liczbą całkowitą.");
+                    }
+                } catch (NumberFormatException e) {
+                    System.out.println("Nieprawidłowy format wieku. Podaj liczbę.");
+                }
+            }
+            int indexNumber = service.generateNextIndexNumber();
+            Student newStudent = new Student(name, nazwisko, age, indexNumber); 
+            service.addStudent(newStudent);
+            System.out.println("Student '" + name + " " + nazwisko + " " + age + " " + indexNumber + "' został dodany do bazy.");
+
+        } catch (IOException e) {
+            System.out.println("Wystąpił błąd podczas zapisu danych: " + e.getMessage());
+        }
+    }
+  public static void main(String[] args) {
+      Service s = new Service();
+      Scanner scanner = new Scanner(System.in);
+      String choiceStr = ""; 
+      int choice = -1;
+
+      System.out.println("Witaj w Systemie Zarządzania Studentami.");
+
+      while (choice != 0) {
+          System.out.println("\n--- MENU ---");
+          System.out.println("1. Dodaj nowego studenta");
+          System.out.println("2. Wyświetl wszystkich studentów");
+          System.out.println("0. Zakończ program");
+          System.out.print("Wybierz opcję: ");
+
+      
+          choiceStr = scanner.nextLine(); 
+
+          try {
+         
+              choice = Integer.parseInt(choiceStr);
+          } catch (NumberFormatException e) {
+              choice = -1; 
+          }
+
+          switch (choice) {
+            case 1:
+                addStudentFromConsole(s, scanner); 
+                break;
+            case 2:
+                printAllStudents(s);
+                break;
+            case 0:
+                System.out.println("Dziękuję za skorzystanie z programu. Koniec.");
+                break;
+            default:
+                System.out.println("Nieprawidłowa opcja. Spróbuj ponownie.");
+          }
+      }
+
+      scanner.close();
   }
 }

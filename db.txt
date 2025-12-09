@@ -1,0 +1,7 @@
+kuba 21 1
+kuba 21 1
+andrzej 22 2
+staszek 4 3
+staszek\ 33 4
+kuba kopala 21 1
+staszek kowalski 24 2
